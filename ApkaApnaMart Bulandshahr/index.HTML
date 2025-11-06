@@ -1,0 +1,1327 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Apka-Apna Mart — Full (Customer + Admin)</title>
+<style>
+/* Universal category look — Admin editor + Customer shop-open दोनों में लगेगा */
+.cat, .cat-header,
+.cat-wrap, .cat-title,
+.shop-category, .category, .cat-section, .category-box {
+  border: 2px solid #333;
+  border-radius: 10px;
+  padding: 10px;
+  margin-bottom: 14px;
+  background-color: #f9f9f9;
+  transition: 0.18s ease;
+}
+
+/* hover effect */
+.cat:hover, .cat-wrap:hover, .shop-category:hover, .category:hover, .cat-section:hover, .category-box:hover {
+  background-color: #f2f2f2;
+  border-color: #222;
+}
+
+/* header / title style */
+.cat-header, .cat-title,
+.shop-category h3, .category h3, .cat-section h3, .category-box h3 {
+  background-color: #e6e6e6;
+  border-bottom: 2px solid #ccc;
+  padding: 6px 10px;
+  border-radius: 6px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: 700;
+}
+
+/* MODIFIED: Cat title/image style - Bigger/Fitter */
+.cat-title {
+  font-size: 17px; /* Thora bada */
+  color: #0b3f24;
+  display: flex;
+  align-items: center;
+  gap: 12px; /* Increased gap */
+  padding: 8px 0; /* Add internal padding */
+}
+.cat-title img {
+  width: 45px; /* Bigger */
+  height: 45px; /* Bigger */
+  object-fit: contain; /* Fitter for icons */
+  border-radius: 6px;
+  background: #fff; /* Background for better fit */
+  border: 1px solid #ddd;
+}
+
+
+/* small screens के लिये padding थोड़ा घटाना */
+@media (max-width: 600px){
+  .cat, .cat-wrap { padding: 8px; margin-bottom: 12px; }
+  .cat-title { font-size: 14px; }
+}
+</style>
+</head>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6fbf6;
+  --card:#ffffff;
+  --accent:#16a34a;
+  --accent-2:#28c76f;
+  --muted:#6b7280;
+  --maxw:1200px;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Poppins',sans-serif;background:linear-gradient(180deg,var(--bg),#fff);color:#0b2a1a}
+.container{max-width:var(--maxw);margin:18px auto;padding:18px}
+.header{display:flex;justify-content:space-between;align-items:center;gap:12px;background:linear-gradient(135deg,var(--accent-2), var(--accent));padding:14px;border-radius:12px;color:white}
+.date-time {font-size: 14px;margin-top: 5px;color: #e0f7fa;}
+.brand{display:flex;gap:12px;align-items:center}
+.logo{width:56px;height:56px;border-radius:10px;background:rgba(255,255,255,0.12);display:flex;align-items:center;justify-content:center;font-weight:800}
+.title{font-weight:800;font-size:18px}
+.header-right{display:flex;align-items:center;gap:10px}
+.btn{background:var(--accent);color:white;padding:8px 12px;border-radius:10px;border:none;cursor:pointer;font-weight:700}
+.btn.secondary{background:#6b7280}
+.small{font-size:13px;color:var(--muted)}
+
+/* shop grid */
+.shop-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:18px}
+.shop-card{background:var(--card);padding:14px;border-radius:12px;box-shadow:0 12px 30px rgba(6,20,10,0.06);cursor:pointer;transition:transform .12s;border:1px solid rgba(0,0,0,0.04)}
+.shop-card:hover{transform:translateY(-6px)}
+.shop-h{display:flex;justify-content:space-between;align-items:center}
+.shop-name{font-weight:800;color:var(--accent)}
+.shop-meta{font-size:13px;color:var(--muted);margin-top:6px}
+
+/* overlays and modals */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,0.55);display:none;align-items:center;justify-content:center;padding:18px;z-index:999}
+.modal{width:100%;max-width:1100px;background:var(--card);border-radius:12px;padding:16px;max-height:90vh;overflow:auto;box-shadow:0 20px 50px rgba(6,20,10,0.25)}
+.modal-head{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #eee;padding-bottom:10px;margin-bottom:8px}
+.close{background:#fdecea;color:#842029;border:none;padding:8px 10px;border-radius:8px;cursor:pointer}
+
+/* products list */
+.cat-wrap{margin-bottom:12px}
+/* ✅ FIXED ITEM IMAGE STYLE */
+.item-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px;
+  border: 1px solid #e0e0e0;
+  border-radius: 10px;
+  background: #fff;
+  margin-bottom: 8px;
+  transition: background 0.2s;
+}
+.item-row:hover { background: #f8fff8; }
+
+/* ✅ image left section fixed layout */
+.item-row .item-left-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* ✅ Fixed perfect image fit inside box */
+.item-image-thumb {
+  width: 70px;
+  height: 70px;
+  border-radius: 8px;
+  object-fit: contain; /* contain instead of cover */
+  border: 1px solid #ddd;
+  flex-shrink: 0;
+  background: #fff;
+  padding: 4px; /* for neat spacing */
+}
+
+
+.item-left{display:flex;flex-direction:column}
+.item-name{font-weight:700; font-size: 15px;} /* Thora bada */
+.item-meta{font-size:14px;color:var(--muted)} /* Thora bada */
+.item-right{display:flex;gap:8px;align-items:center}
+.qty-btn{width:36px;height:36px;border-radius:50%;border:none;background:#f0f0f0;cursor:pointer;font-size:18px}
+.qty-input{width:90px;padding:8px;border-radius:8px;border:1px solid #e6ebe6;text-align:center}
+
+/* cart */
+.cart-panel{margin-top:12px;padding:12px;border-radius:10px;background:#fbfff9;border:1px solid rgba(39,174,96,0.06)}
+.cart-row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #f0f0f0}
+.cart-total{font-weight:900;font-size:16px;color:#0b3f24}
+
+/* admin styles */
+.admin-grid{display:grid;grid-template-columns:340px 1fr;gap:12px;margin-top:12px}
+.panel{background:linear-gradient(180deg,#fff,#fbfff9);padding:12px;border-radius:12px;border:1px solid #eef7ee}
+.shop-list .shop-row{display:flex;justify-content:space-between;align-items:center;padding:8px;border-radius:8px;margin-bottom:8px;background:rgba(22,163,74,0.03)}
+.shop-actions button{margin-left:6px}
+.editor .cat{border:1px dashed #e6f3ea;padding:8px;border-radius:8px;margin-bottom:8px;background:#fff}
+.cat-header{display:flex;justify-content:space-between;align-items:center}
+/* MODIFIED: Item Editor Row Styles for Image URL/Upload field */
+.item-editor-row{display:flex;gap:4px;align-items:center;padding:6px;border-radius:8px;background:#fbfff9;margin-top:6px;flex-wrap:wrap}
+.item-editor-row input[type="text"], .item-editor-row input[type="number"]{padding:6px;border:1px solid #e6ebe6;border-radius:8px}
+.item-editor-row input[type="text"].iname { flex:1 1 100px; }
+.item-editor-row input[type="number"] { width:70px; }
+/* New style for the file input wrapper */
+.file-upload-wrap {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    background: #f0f0f0;
+    padding: 4px;
+    border-radius: 6px;
+    margin-top: 4px;
+    flex: 1 1 100%;
+}
+.file-upload-wrap input[type="file"] {
+    flex: 1;
+    border: none;
+    padding: 0;
+}
+.icon-btn{background:#f3f4f6;border-radius:6px;border:1px solid #e9e9e9;padding:6px;cursor:pointer}
+.move-btn{background:#fff;border:1px solid #ddd;padding:4px 6px;border-radius:6px;cursor:pointer}
+.del{background:#fdecea;border:1px solid #f5c2c7;color:#842029;padding:6px;border-radius:6px;cursor:pointer}
+
+/* login card */
+.login-card{max-width:420px;margin:auto;padding:16px;border-radius:12px;background:linear-gradient(180deg,#fff,#fbfff9);border:1px solid #eef7ee}
+.login-card h3{margin:0 0 8px 0}
+.login-card input{width:100%;padding:8px;margin:8px 0;border-radius:8px;border:1px solid #ddd}
+
+/* responsiveness */
+@media(max-width:920px){ .admin-grid{grid-template-columns:1fr} .qty-input{width:70px} }
+</style>
+</head>
+<body>
+  <header style="text-align:center;padding:10px">
+    <h1>🛒 आपका-अपना Mart—Fresh & Pure🛒</h1>
+    <h2 class="small">घर बैठे अपने शहर के भरोसेमंद दुकानदारों से ग्रोसरी ऑर्डर करें</h2>
+  </header>
+
+<div class="container">
+  <div class="header">
+    <div class="brand">
+      <div class="logo">
+  <img src="apka-apna-logo.png" 
+       alt="Apka-Apna Logo" 
+       style="width:56px;height:56px;border-radius:10px;object-fit:contain;background:white;">
+</div>
+      <div>
+        <div class="title">Apka-Apna Mart — Fresh & Pure (Bulandshahr)</div>
+        <div class="small">Trusted kirana stores • Same-city delivery • Call / WhatsApp से तुरंत ऑर्डर</div>
+        <div class="small">लोकल ग्रोसरी डिलीवरी — भरोसेमंद दुकानदार</div>
+        <div class="date-time" id="dateTime"></div>
+      </div>
+    </div>
+    <div class="header-right">
+      <div id="qrcode" style="background:white;padding:5px;border-radius:8px;"></div>
+    </div>
+  </div>
+
+  <div id="mainView">
+    <h2 style="margin-top:18px;color:var(--accent)">Select Shop / दुकान चुनें</h2>
+    <!-- 🔍 Search bar -->
+<div style="margin:18px 0; text-align:center;">
+  <input type="text" id="searchInput" placeholder="Search by shop name, city or area..." 
+         style="width:90%;max-width:500px;padding:10px 14px;border-radius:8px;border:1px solid #ccc;font-size:16px;" 
+         onkeyup="filterShops()"/>
+</div>
+
+    <div class="shop-grid" id="shopGrid"></div>
+  </div>
+</div>
+
+<div class="overlay" id="shopOverlay" onclick="overlayClose(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-head">
+      <div>
+        <h3 id="modalShopName">Shop</h3>
+        <div id="modalShopAddr" class="small" style="color:var(--muted)"></div>
+      </div>
+      <div>
+        <button class="close" onclick="closeShopModal()">Close</button>
+      </div>
+    </div>
+
+    <div id="shopProducts"></div>
+
+    <div class="cart-panel">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div><strong>Cart Summary</strong></div>
+        <div class="cart-total" id="cartTotal">₹0.00</div>
+      </div>
+      <div id="cartItems" style="margin-top:8px"></div>
+
+      <div style="display:flex;gap:8px;margin-top:10px;justify-content:flex-end">
+        <button class="btn secondary" onclick="clearCart()">Clear</button>
+        <button class="btn" onclick="openCheckout()">View & Send Order</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="overlay" id="checkoutOverlay" onclick="overlayClose(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-head">
+      <div><h3>Order Details & Customer Info</h3></div>
+      <div><button class="close" onclick="closeCheckout()">Close</button></div>
+    </div>
+
+    <div style="display:flex;gap:12px;flex-wrap:wrap">
+      <div style="flex:1;min-width:260px">
+        <div class="field"><label><strong>नाम / Name</strong></label><input id="custName" placeholder="जैसे: राम कुमार" style="width:100%;padding:8px;border-radius:8px;border:1px solid #e6ebe6" /></div>
+        <div class="field"><label><strong>फ़ोन / Phone</strong></label><input id="custPhone" placeholder="10-digit number" style="width:100%;padding:8px;border-radius:8px;border:1px solid #e6ebe6" /></div>
+        <div class="field"><label><strong>पता / Address</strong></label><textarea id="custAddr" placeholder="पूरा पता" style="width:100%;padding:8px;border-radius:8px;border:1px solid #e6ebe6"></textarea></div>
+        <div class="field"><label><strong>स्थान / Location/City</strong></label><input id="custLocation" placeholder="जैसे: Bulandshahr" style="width:100%;padding:8px;border-radius:8px;border:1px solid #e6ebe6" /></div>
+      </div>
+
+      <div style="width:360px">
+        <div style="font-weight:800;margin-bottom:6px">Order Preview</div>
+        <div id="checkoutPreview" style="max-height:320px;overflow:auto;border:1px solid #eee;padding:8px;border-radius:8px;background:#fff"></div>
+
+        <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px">
+          <button class="btn secondary" onclick="downloadPDF()">💾 Download PDF</button>
+          <button class="btn" onclick="sendWhatsAppOrder()">📱 Send to WhatsApp</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="overlay" id="loginOverlay" onclick="overlayClose(event)">
+  <div class="modal login-card" onclick="event.stopPropagation()">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <h3>🔐 Admin Login</h3>
+      <button class="close" onclick="closeLogin()">Close</button>
+    </div>
+    <p class="small" style="color:var(--muted)">Login to open the editor (local only)</p>
+    <input id="adminEmail" placeholder="Email / ID" type="text" value="">
+    <input id="adminPass" placeholder="Password" type="password" value="">
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px">
+      <button class="btn" onclick="doLogin()">Login</button>
+    </div>
+    <p class="small" style="margin-top:10px;color:var(--muted)">Default owner ID shown later in admin panel.</p>
+  </div>
+</div>
+
+<div class="overlay" id="adminOverlay" onclick="overlayClose(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-head">
+      <div>
+        <h3>⚙️ Admin Panel</h3>
+        <div class="small" style="color:var(--muted)">Manage shops, categories & items. Saved locally in browser.</div>
+      </div>
+      <div>
+        <button class="close" onclick="adminLogout()">Logout</button>
+      </div>
+    </div>
+
+    <div class="admin-grid">
+      <div class="panel shop-list">
+        <h4>Shops</h4>
+        <div id="adminShopList"></div>
+
+        <div style="margin-top:10px">
+          <input id="newShopName" placeholder="New shop name" style="width:100%;padding:8px;border-radius:8px;border:1px solid #e6ebe6"/>
+          <input id="newShopAddr" placeholder="Address" style="width:100%;padding:8px;border-radius:8px;border:1px solid #e6ebe6;margin-top:8px"/>
+          <input id="newShopPhone" placeholder="Phone" style="width:100%;padding:8px;border-radius:8px;border:1px solid #e6ebe6;margin-top:8px"/>
+          <input id="newShopLocation" placeholder="Location/City" style="width:100%;padding:8px;border-radius:8px;border:1px solid #e6ebe6;margin-top:8px"/>
+          <div style="display:flex;gap:8px;margin-top:8px">
+            <button class="btn" onclick="addShop()">+ Add Shop</button>
+            <button class="btn secondary" onclick="resetToDefault()">Reset Default</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel editor" id="editorPanel">
+        <h4 id="editorTitle">Select a shop to edit</h4>
+        <div style="background:#fff3cd; color:#664d03; padding:10px; border-radius:8px; margin-bottom:12px;">
+          ⚠️ **IMPORTANT WARNING:** This app uses browser Local Storage. **10MB image uploads are IMPOSSIBLE** without a server. The file upload here is limited to **~50 KB** for small icons/thumbnails only.
+        </div>
+        <div id="editorContent" style="margin-top:8px"></div>
+        <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px">
+          <button class="btn" onclick="saveAll()">💾 Save Changes</button>
+          <button class="btn secondary" onclick="closeAdmin()">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="admin-login" style="text-align:center;margin:18px">
+    <h3>🔐 Quick Admin Login</h3>
+    <input type="password" id="adminPassQuick" placeholder="Enter Password (owner or shop password)">
+    <button onclick="openAdminFromQuick()">Login</button>
+  </div>
+
+<div class="admin-panel" id="adminPanel" style="display:none;margin:18px auto;max-width:1100px">
+    <h2>📦 Received Orders</h2>
+    <table id="orderTable" style="width:100%;border-collapse:collapse">
+      <thead>
+        <tr style="background:#f6f6f6"><th style="padding:8px;border:1px solid #eee">Shop</th><th style="padding:8px;border:1px solid #eee">Item(s)</th><th style="padding:8px;border:1px solid #eee">Qty</th><th style="padding:8px;border:1px solid #eee">Cust Name / Phone</th><th style="padding:8px;border:1px solid #eee">Time</th></tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+
+<footer style="text-align:center;padding:16px;font-size:14px;color:#fff;background:#222;border-top:2px solid #0f0">
+  © 2025 <b>Apka-Apna Mart</b> — Developed & Owned by <b>Krishna Kant Goyal</b><br>
+  📞 <b>Contact/Register your shop:-</b> +91-7088255636(WhatsApp)<b><br>
+  💬 <b> To Register your shop on this platform, Please contact the above number — Call or WhatsApp to join our marketplace!
+</footer>
+
+
+<script>
+/* ====== PART 2: app logic (paste after Part 1) ====== */
+
+// Keys and config
+const LS_KEY = 'apnaghar_full_v2';
+const ORDERS_LS_KEY = 'apnaghar_orders';
+const WHATSAPP_NUMBER = '917088255636'; // central number with country code
+const MAX_FILE_SIZE_KB = 200; // Max file size for local storage images (200 KB)
+
+// MASTER ADMIN (owner)
+const MASTER_ADMIN = {
+  id: 'krishnakantgoyal298@gmail.com',
+  pass: 'admin1234'
+};
+
+// Default demo data (shops list)
+const DEFAULT = {
+  shops: [
+    // MODIFIED: Added location
+    { id:'s1', name:'Pawan Chakki Wale & Grocery Shop', address:'Devi Pura 1st, Bulandshahr-203001', phone: '7088255636', location: 'Bulandshahr' },
+    { id:'s2', name:'Pawan Chakki Wale (Atta & Dal Spec.)', address:'Main Market, Bulandshahr-203001', phone: '7088255637', location: 'Bulandshahr' }
+  ],
+  categories: [
+    // MODIFIED: Added imageData
+    { id:'c1', name:'Chawal / Rice', imageData: '' },{ id:'c2', name:'Dal & Pulses', imageData: '' },{ id:'c3', name:'Flours & Atta', imageData: '' },{ id:'c4', name:'Oils & Ghee', imageData: '' },{ id:'c5', name:'Spices & Masala', imageData: '' }
+  ],
+  shopItems: {}
+};
+
+// Base items for seeding - MODIFIED: Added imageData (using placeholder URL for initial seed only)
+const BASE_ITEMS = {
+  'c1':[ {id:'p1',name:'Basmati Rice',price:150.00,unit:'Kg', imageData:'https://via.placeholder.com/60/007bff/ffffff?text=RICE'},{id:'p2',name:'Sona Masoori',price:120.00,unit:'Kg', imageData:'https://via.placeholder.com/60/007bff/ffffff?text=RICE'} ],
+  'c2':[ {id:'p4',name:'Moong Dal',price:120.00,unit:'Kg', imageData:'https://via.placeholder.com/60/28a745/ffffff?text=DAL'},{id:'p5',name:'Toor Dal',price:140.00,unit:'Kg', imageData:'https://via.placeholder.com/60/28a745/ffffff?text=DAL'} ],
+  'c3':[ {id:'p7',name:'Wheat Atta',price:45.00,unit:'Kg', imageData:'https://via.placeholder.com/60/ffc107/333333?text=ATTA'},{id:'p8',name:'Maida',price:55.00,unit:'Kg', imageData:'https://via.placeholder.com/60/ffc107/333333?text=ATTA'} ],
+  'c4':[ {id:'p10',name:'Mustard Oil',price:180.00,unit:'Ltr', imageData:'https://via.placeholder.com/60/fd7e14/ffffff?text=OIL'} ],
+  'c5':[ {id:'p12',name:'Haldi Powder',price:220.00,unit:'Kg', imageData:'https://via.placeholder.com/60/dc3545/ffffff?text=MASALA'} ]
+};
+
+// Load / Init DATA
+let DATA = loadData();
+let orders = loadOrders();
+
+function loadData(){
+  try{
+    const raw = localStorage.getItem(LS_KEY);
+    if(raw){
+      const parsed = JSON.parse(raw);
+      if(!parsed.shops) parsed.shops = DEFAULT.shops;
+      if(!parsed.categories) parsed.categories = DEFAULT.categories;
+      if(!parsed.shopItems) parsed.shopItems = {};
+      // Ensure all shops/categories have new location/imageData properties
+      parsed.shops.forEach(s => s.location = s.location || '');
+      parsed.categories.forEach(c => c.imageData = c.imageData || '');
+      Object.values(parsed.shopItems).forEach(shopCats => {
+        Object.values(shopCats).forEach(items => {
+          items.forEach(it => {
+            // New items use imageData (Base64), old items might have imageUrl (external link)
+            it.imageData = it.imageData || '';
+            it.imageUrl = it.imageUrl || '';
+          });
+        });
+      });
+      return parsed;
+    }
+  }catch(e){ console.error('loadData error', e); }
+  // seed
+  const obj = JSON.parse(JSON.stringify(DEFAULT));
+  obj.shops.forEach((s, idx) => {
+    obj.shopItems[s.id] = {};
+    Object.keys(BASE_ITEMS).forEach(cat => {
+      // MODIFIED: Added imageData to seeded items
+      obj.shopItems[s.id][cat] = BASE_ITEMS[cat].map(it => ({ id: s.id + '_' + it.id, name: it.name, price: +(it.price + (idx*2)).toFixed(2), unit: it.unit, imageData: it.imageData || '' }));
+    });
+  });
+  localStorage.setItem(LS_KEY, JSON.stringify(obj));
+  return obj;
+}
+
+function persist(){ localStorage.setItem(LS_KEY, JSON.stringify(DATA)); }
+
+function loadOrders(){
+  try{ const raw = localStorage.getItem(ORDERS_LS_KEY); if(raw) return JSON.parse(raw); }catch(e){ console.error(e) }
+  return [];
+}
+function persistOrders(){ try{ localStorage.setItem(ORDERS_LS_KEY, JSON.stringify(orders)); }catch(e){ console.error(e) } }
+
+function persistOrder(order){
+  orders.push(order);
+  persistOrders();
+  if(!DATA.receivedOrders) DATA.receivedOrders = [];
+  DATA.receivedOrders.push(order);
+  persist();
+}
+
+// render orders table for admin view
+function renderSavedOrdersToAdminTable(){
+  const tbody = document.querySelector('#orderTable tbody');
+  if(!tbody) return;
+  tbody.innerHTML = '';
+  orders.slice().reverse().forEach(o=>{
+    const tr = document.createElement('tr');
+    const itemsStr = o.items.map(it=>it.name).join(', ');
+    const qtyStr = o.items.map(it=>it.qty + ' ' + it.unit).join(', ');
+    tr.innerHTML = `<td style="padding:8px;border:1px solid #eee">${escapeHtml(o.shop)}</td><td style="padding:8px;border:1px solid #eee">${escapeHtml(itemsStr)}</td><td style="padding:8px;border:1px solid #eee">${escapeHtml(qtyStr)}</td><td style="padding:8px;border:1px solid #eee">${escapeHtml(o.customer.name)} / ${escapeHtml(o.customer.phone)}</td><td style="padding:8px;border:1px solid #eee">${new Date(o.time).toLocaleString('hi-IN')}</td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+// reset to default
+function resetToDefault(){
+  if(!confirm('Reset data to default demo state? This will overwrite saved data.')) return;
+  localStorage.removeItem(LS_KEY);
+  localStorage.removeItem(ORDERS_LS_KEY);
+  DATA = loadData();
+  orders = loadOrders();
+  renderShopGrid();
+  renderSavedOrdersToAdminTable();
+  alert('Reset done.');
+}
+
+// Render shop grid
+function renderShopGrid(){
+  const grid = document.getElementById('shopGrid');
+  grid.innerHTML = '';
+  (DATA.shops || []).forEach(s => {
+    const card = document.createElement('div'); card.className='shop-card';
+    const cats = Object.keys(DATA.shopItems[s.id]||{}).filter(c=> (DATA.shopItems[s.id][c]||[]).length>0).length;
+    card.innerHTML = `
+      <div class="shop-h">
+        <div>
+          <div class="shop-name">🏪 ${escapeHtml(s.name)}</div>
+          <div class="shop-meta">${escapeHtml(s.address)}</div>
+          <div class="small" style="margin-top:4px; font-weight:700">📍 ${escapeHtml(s.location || 'N/A')}</div>
+          <div class="small" style="margin-top:6px">${cats} categories • ${escapeHtml(s.phone)}</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;align-items:flex-end">
+          <button class="btn" onclick="openShop(event,'${s.id}')">Open</button>
+          <button class="btn secondary" onclick="openAdminForShop(event,'${s.id}')">Edit (Admin)</button>
+        </div>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+/* 🔍 Filter shops by name / city / area */
+function filterShops(){
+  const query = document.getElementById('searchInput').value.trim().toLowerCase();
+  const grid = document.getElementById('shopGrid');
+  grid.innerHTML = '';
+  (DATA.shops || []).forEach(s => {
+    const searchTarget = `${s.name} ${s.address} ${s.location}`.toLowerCase();
+    if(searchTarget.includes(query)){
+      const card = document.createElement('div');
+      card.className = 'shop-card';
+      const cats = Object.keys(DATA.shopItems[s.id]||{}).filter(c=> (DATA.shopItems[s.id][c]||[]).length>0).length;
+      card.innerHTML = `
+        <div class="shop-h">
+          <div>
+            <div class="shop-name">🏪 ${escapeHtml(s.name)}</div>
+            <div class="shop-meta">${escapeHtml(s.address)}</div>
+            <div class="small" style="margin-top:4px; font-weight:700">📍 ${escapeHtml(s.location || 'N/A')}</div>
+            <div class="small" style="margin-top:6px">${cats} categories • ${escapeHtml(s.phone)}</div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px;align-items:flex-end">
+            <button class="btn" onclick="openShop(event,'${s.id}')">Open</button>
+            <button class="btn secondary" onclick="openAdminForShop(event,'${s.id}')">Edit (Admin)</button>
+          </div>
+        </div>`;
+      grid.appendChild(card);
+    }
+  });
+}
+
+
+/* =========================
+   Customer: shop open + cart
+   ========================= */
+let CART = {}; // pid -> { name, price, unit, qty, shopId, imageData, imageUrl }
+let CURRENT_SHOP = null;
+
+function findItemByPid(pid){
+  for (const shopId in DATA.shopItems) {
+    for (const catId in DATA.shopItems[shopId]) {
+      const item = DATA.shopItems[shopId][catId].find(x=>x.id===pid);
+      // MODIFIED: Added imageData and imageUrl
+      if(item) return { ...item, shopId, imageData: item.imageData || '', imageUrl: item.imageUrl || '' };
+    }
+  }
+  return null;
+}
+function getCatById(catId){
+    return DATA.categories.find(c=>c.id===catId) || { name: catId, imageData: '' };
+}
+
+
+function openShop(ev, shopId){
+  ev.stopPropagation();
+  CURRENT_SHOP = shopId;
+  const shop = DATA.shops.find(x=>x.id===shopId);
+  document.getElementById('modalShopName').innerText = shop.name;
+  document.getElementById('modalShopAddr').innerText = `${shop.address}, ${shop.location} | Order will be sent to central WhatsApp`;
+  const container = document.getElementById('shopProducts');
+  container.innerHTML = '';
+  const shopItems = DATA.shopItems[shopId] || {};
+  
+  Object.keys(shopItems).forEach(catId=>{
+    const cat = getCatById(catId);
+    const items = shopItems[catId] || [];
+    if(!items.length) return;
+    
+    // MODIFIED: Category Image Display
+    const catImageSrc = cat.imageData || 'https://via.placeholder.com/45x45/cccccc/333333?text=CAT'; // Updated placeholder size
+    const catImageHtml = `<img src="${escapeHtml(catImageSrc)}" alt="Category Image" onerror="this.src='https://via.placeholder.com/45x45/cccccc/333333?text=CAT';" />`; // Cat image uses CSS for sizing
+    
+    const wrap = document.createElement('div'); wrap.className='cat-wrap';
+    wrap.innerHTML = `<div class="cat-title">${catImageHtml} ${escapeHtml(cat.name)}</div>`;
+    
+    items.forEach(it=>{
+      const pid = it.id;
+      const row = document.createElement('div'); row.className='item-row';
+      
+      // MODIFIED: Item Image Display (Prioritize imageData over imageUrl) - uses item-image-thumb class
+      const itemImageSrc = it.imageData || it.imageUrl || 'https://via.placeholder.com/60x60/f0f0f0/999999?text=IMG';
+      const itemImageHtml = `<img src="${escapeHtml(itemImageSrc)}" class="item-image-thumb" onerror="this.src='https://via.placeholder.com/60x60/f0f0f0/999999?text=IMG';" />`;
+      
+      row.innerHTML = `
+        <div class="item-left-wrap">
+          ${itemImageHtml}
+          <div class="item-left">
+            <div class="item-name">${escapeHtml(it.name)}</div>
+            <div class="item-meta">₹${it.price.toFixed(2)} / ${escapeHtml(it.unit)}</div>
+          </div>
+        </div>
+        <div class="item-right">
+          <button class="qty-btn" onclick="changeQty('${pid}', -1)">−</button>
+          <input class="qty-input" type="number" min="0" value="${CART[pid]?.qty||0}" id="qty-${pid}" onchange="setQtyInput('${pid}', this.value)" />
+          <button class="qty-btn" onclick="changeQty('${pid}', +1)">+</button>
+        </div>
+      `;
+      wrap.appendChild(row);
+    });
+    container.appendChild(wrap);
+  });
+  document.getElementById('shopOverlay').style.display = 'flex';
+  updateCartUI();
+}
+
+/* quantity handlers */
+function setQtyInput(pid, val){
+  val = parseFloat(val) || 0;
+  if(val <= 0){ delete CART[pid]; }
+  else {
+    let found = findItemByPid(pid);
+    if(!found) return;
+    // MODIFIED: Added imageData and imageUrl
+    CART[pid] = { name: found.name, price: found.price, unit: found.unit, qty: +val, shopId: found.shopId, imageData: found.imageData, imageUrl: found.imageUrl };
+  }
+  updateCartUI();
+}
+function changeQty(pid, delta){
+  let cur = CART[pid]?.qty || 0;
+  cur = Math.max(0, cur + delta);
+  if(cur <= 0) delete CART[pid];
+  else {
+    const f = findItemByPid(pid);
+    if(!f) return;
+    // MODIFIED: Added imageData and imageUrl
+    CART[pid] = { name: f.name, price: f.price, unit: f.unit, qty: cur, shopId: f.shopId, imageData: f.imageData, imageUrl: f.imageUrl };
+  }
+  const inp = document.getElementById('qty-'+pid);
+  if(inp) inp.value = CART[pid]?.qty || 0;
+  updateCartUI();
+}
+
+function updateCartUI(){
+  const cartDiv = document.getElementById("cartItems");
+  const totalDiv = document.getElementById("cartTotal");
+  cartDiv.innerHTML = "";
+  let total = 0;
+  let index = 1;
+  Object.keys(CART).forEach(k=>{
+    const item = CART[k];
+    const row = document.createElement("div");
+    row.className = "cart-row";
+    const amt = item.price * item.qty;
+    total += amt;
+    row.innerHTML = `<div><b>${index}.</b> ${escapeHtml(item.name)} (${item.qty} ${escapeHtml(item.unit)})</div><div>₹${amt.toFixed(2)} <button onclick="removeFromCart('${k}')">❌</button></div>`;
+    cartDiv.appendChild(row);
+    index++;
+  });
+  totalDiv.textContent = "₹" + total.toFixed(2);
+}
+
+function removeFromCart(pid){
+  delete CART[pid];
+  const inp = document.getElementById('qty-' + pid);
+  if (inp) inp.value = 0;
+  updateCartUI();
+}
+
+function clearCart(){ if(!confirm('Clear the cart?')) return; CART = {}; const inputs = document.querySelectorAll('.qty-input'); inputs.forEach(i=>i.value=0); updateCartUI(); }
+function closeShopModal(){ document.getElementById('shopOverlay').style.display='none'; }
+
+function openCheckout(){
+  if(Object.keys(CART).length===0){ alert('Cart is empty'); return; }
+  const cust = JSON.parse(localStorage.getItem('apnaghar_customer') || '{}');
+  document.getElementById('custName').value = cust.name || '';
+  document.getElementById('custPhone').value = cust.phone || '';
+  document.getElementById('custAddr').value = cust.addr || '';
+  document.getElementById('custLocation').value = cust.location || ''; // MODIFIED: Added location
+  renderCheckoutPreview();
+  document.getElementById('checkoutOverlay').style.display='flex';
+}
+function closeCheckout(){ document.getElementById('checkoutOverlay').style.display='none'; }
+function renderCheckoutPreview(){
+  const box = document.getElementById('checkoutPreview'); box.innerHTML = '';
+  let total = 0; let idx=1;
+  Object.keys(CART).forEach(k=>{
+    const it = CART[k];
+    const div = document.createElement('div'); div.style.marginBottom='6px';
+    div.innerHTML = `<div><strong>${idx}. ${escapeHtml(it.name)}</strong> (${escapeHtml(it.unit)})</div><div class="small">Qty: ${it.qty} × ₹${it.price.toFixed(2)} = ₹${(it.qty*it.price).toFixed(2)}</div>`;
+    box.appendChild(div);
+    total += it.qty * it.price;
+    idx++;
+  });
+  const totDiv = document.createElement('div'); totDiv.style.marginTop='8px'; totDiv.innerHTML = `<hr><div style="font-weight:900">Grand Total: ₹${total.toFixed(2)}</div>`;
+  box.appendChild(totDiv);
+}
+
+function saveCustomerDetails(){
+  // MODIFIED: Added location
+  const o = { name: document.getElementById('custName').value.trim(), phone: document.getElementById('custPhone').value.trim(), addr: document.getElementById('custAddr').value.trim(), location: document.getElementById('custLocation').value.trim() };
+  localStorage.setItem('apnaghar_customer', JSON.stringify(o));
+}
+function validateCheckout(){
+  const name = document.getElementById('custName').value.trim();
+  const phone = document.getElementById('custPhone').value.trim();
+  const addr = document.getElementById('custAddr').value.trim();
+  const location = document.getElementById('custLocation').value.trim(); // MODIFIED: Added location
+  if(!name || !phone || !addr || !location){ alert('Please fill name, phone, address, and location/city.'); return false; }
+  return true;
+}
+
+/* =========================
+   Admin: Login + Editor flow (core)
+   ========================= */
+
+// set admin login status (value: 'master' or shopId)
+function setAdminLogged(val){
+  localStorage.setItem('apnaghar_admin', val);
+}
+function clearAdminLogged(){
+  localStorage.removeItem('apnaghar_admin');
+}
+function isAdminLogged(){ return !!localStorage.getItem('apnaghar_admin'); }
+function getAdminLogged(){ return localStorage.getItem('apnaghar_admin') || null; }
+
+function openAdminLogin(){ document.getElementById('loginOverlay').style.display='flex'; document.getElementById('adminEmail').value = ''; document.getElementById('adminPass').value = ''; }
+function closeLogin(){ document.getElementById('loginOverlay').style.display='none'; }
+
+let ADMIN_PRESELECT = null; // if Edit button preselects a shop
+
+function doLogin(){
+  const e = document.getElementById('adminEmail').value.trim();
+  const p = document.getElementById('adminPass').value.trim();
+  // master admin
+  if(e === MASTER_ADMIN.id && p === MASTER_ADMIN.pass){
+    setAdminLogged('master');
+    alert('✅ Super Admin Logged In!');
+    closeLogin();
+    openAdminPanel(ADMIN_PRESELECT);
+    return;
+  }
+  // shop admins will be checked via getAdminCredentials mapping (see Part 3)
+  const shopMatched = shopCredsCheck(e, p);
+  if(shopMatched){
+    setAdminLogged(shopMatched.id);
+    alert(`✅ Welcome, ${shopMatched.name} admin!`);
+    closeLogin();
+    openAdminPanel(shopMatched.id);
+    return;
+  }
+  alert('❌ Invalid ID or Password');
+}
+
+function adminLogout(){ clearAdminLogged(); closeAdmin(); alert('Logged out'); }
+
+function openAdminPanel(preselect){
+  // require logged
+  if(!isAdminLogged()){ openAdminLogin(); ADMIN_PRESELECT = preselect || null; 
+    // if preselect provided, auto fill the login email field with shop's generated id to help user:
+    if(preselect){
+      const s = DATA.shops.find(x=>x.id===preselect);
+      if(s) document.getElementById('adminEmail').value = getAdminCredentialsById(s.id).id;
+    }
+    return;
+  }
+  document.getElementById('adminOverlay').style.display='flex';
+  renderAdminShopList();
+  renderSavedOrdersToAdminTable();
+  if(preselect) selectShopInAdmin(preselect);
+}
+
+function closeAdmin(){ document.getElementById('adminOverlay').style.display='none'; renderShopGrid(); }
+/* ====== PART 3: Remaining functions, admin editor, PDF/WhatsApp, bootstrap, end script ====== */
+
+// ------- SHOP CREDENTIALS MAPPING (custom per-shop) -------
+// Replace or extend these entries with real IDs/passwords as you prefer.
+// Keyed by shop.id so each shop gets its own credentials.
+const SHOP_CREDENTIALS = {
+  's1': { id: 'pawan@s1', pass: 'pawan1234', name: 'Pawan Chakki Wale & Grocery Shop' },
+  's2': { id: 'pawan2@s2', pass: 'pawan2345', name: 'Pawan Chakki Wale (Atta & Dal Spec.)' }
+};
+
+// helper: return credentials by shop name (used in UI prefill)
+function getAdminCredentials(shopName) {
+  // find shop by name
+  const s = (DATA.shops || []).find(x=>x.name === shopName);
+  if(!s) {
+    // fallback: return default pattern
+    return { id: shopName.toLowerCase().replace(/[^a-z0-9]+/g, '.') + '@shop.local', pass: 'shop1234' };
+  }
+  return getAdminCredentialsById(s.id);
+}
+function getAdminCredentialsById(shopId){
+  return SHOP_CREDENTIALS[shopId] || { id: shopId + '@shop.local', pass: 'shop1234' };
+}
+
+// check shop creds by provided email & pass (returns shop object or null)
+function shopCredsCheck(email, pass){
+  for(const sid in SHOP_CREDENTIALS){
+    const c = SHOP_CREDENTIALS[sid];
+    if(email === c.id && pass === c.pass){
+      // return the shop record (id + name)
+      const s = DATA.shops.find(x=>x.id === sid) || { id: sid, name: c.name || sid };
+      return { id: sid, name: s.name };
+    }
+  }
+  return null;
+}
+
+// admin list render
+// --- admin list render (Owner vs Shop control) ---
+function renderAdminShopList() {
+  const node = document.getElementById('adminShopList');
+  node.innerHTML = '';
+
+  const logged = localStorage.getItem('apnaghar_admin') || null;
+  const master = (logged === 'master');
+
+  (DATA.shops || []).forEach(s => {
+    const div = document.createElement('div');
+    div.className = 'shop-row';
+
+    // Info section
+    const infoHTML = `
+      <div style="display:flex;flex-direction:column">
+        <div class="small" style="font-weight:700">${escapeHtml(s.name)}</div>
+        <div class="small">${escapeHtml(s.address)} 📍 ${escapeHtml(s.location || 'N/A')}</div>
+        <div class="small">📞 ${escapeHtml(s.phone || '')}</div>
+      </div>`;
+
+    // Buttons permission
+    const canEdit = master || (logged && logged === s.id); // owner or same shop
+    const editBtn = canEdit
+      ? `<button class="btn" onclick="selectShopForEdit('${s.id}')">Edit</button>`
+      : '';
+
+    // Delete only for owner
+    const deleteBtn = master
+      ? `<button class="btn secondary" onclick="deleteShop('${s.id}')">Delete</button>`
+      : '';
+
+    div.innerHTML = `${infoHTML}
+      <div class="shop-actions">
+        ${editBtn}
+        ${deleteBtn}
+      </div>`;
+    node.appendChild(div);
+  });
+
+  // Add new shop option — only for owner
+  if (master) {
+    // New shop inputs moved to a separate block in HTML now
+  }
+}
+
+// --- add / delete shop (owner only) ---
+function addShop() {
+  const logged = localStorage.getItem('apnaghar_admin');
+  if (logged !== 'master') return alert('Only owner can add shops.');
+
+  const name = document.getElementById('newShopName').value.trim();
+  const addr = document.getElementById('newShopAddr').value.trim();
+  const phone = document.getElementById('newShopPhone').value.trim() || '7088255636';
+  const location = document.getElementById('newShopLocation').value.trim() || 'N/A'; // MODIFIED: Added location
+  if (!name) return alert('Shop name required');
+
+  const id = 's' + Date.now();
+  // MODIFIED: Added location to shop object
+  DATA.shops.push({ id, name, address: addr, phone, location });
+  DATA.shopItems[id] = {};
+
+  // auto-create login credentials for the new shop
+  SHOP_CREDENTIALS[id] = {
+    id: name.toLowerCase().replace(/[^a-z0-9]+/g, '.') + '@shop.local',
+    pass: 'shop' + Math.floor(1000 + Math.random() * 9000),
+    name
+  };
+
+  persist();
+  renderAdminShopList();
+  renderShopGrid();
+
+  document.getElementById('newShopName').value = '';
+  document.getElementById('newShopAddr').value = '';
+  document.getElementById('newShopPhone').value = '';
+  document.getElementById('newShopLocation').value = ''; // MODIFIED: Clear location
+
+  alert('Shop added successfully. Only owner can add or delete shops.');
+}
+
+function deleteShop(id) {
+  const logged = localStorage.getItem('apnaghar_admin');
+  if (logged !== 'master') return alert('Only owner can delete shops.');
+
+  if (!confirm('Delete shop permanently?')) return;
+
+  DATA.shops = DATA.shops.filter(s => s.id !== id);
+  delete DATA.shopItems[id];
+  delete SHOP_CREDENTIALS[id];
+
+  persist();
+  renderAdminShopList();
+  renderShopGrid();
+
+  alert('Shop deleted successfully.');
+}
+
+// FILE READING UTILITY - MODIFIED: Handles file upload for Base64 (max 50KB)
+function getBase64(file, callback) {
+    if (file.size > MAX_FILE_SIZE_KB * 1024) {
+        alert(`❌ File too large! Max size is ${MAX_FILE_SIZE_KB} KB for internal storage.`);
+        return callback(null);
+    }
+    const reader = new FileReader();
+    reader.readAsDataURL(file);
+    reader.onload = () => callback(reader.result);
+    reader.onerror = error => {
+        console.error('Error reading file:', error);
+        alert('File read error.');
+        callback(null);
+    };
+}
+function uploadCategoryIcon(catId, fileInput) {
+    const file = fileInput.files[0];
+    if (!file) return;
+
+    getBase64(file, base64Data => {
+        if (!base64Data) return;
+        const cat = DATA.categories.find(c => c.id === catId);
+        if (cat) {
+            cat.imageData = base64Data;
+            persist();
+            // Update the display immediately
+            const imgEl = document.querySelector(`#cat-${catId} .cat-image-preview`);
+            if (imgEl) imgEl.src = base64Data;
+            alert(`Category image uploaded (Base64 saved, ${Math.round(base64Data.length / 1024)} KB)`);
+        }
+    });
+}
+function uploadItemImage(catId, pid, fileInput) {
+    const file = fileInput.files[0];
+    if (!file) return;
+
+    getBase64(file, base64Data => {
+        if (!base64Data) return;
+        const shopItems = DATA.shopItems[ADMIN_SELECTED_SHOP][catId] || [];
+        const item = shopItems.find(i => i.id === pid);
+        if (item) {
+            item.imageData = base64Data; // Store the Base64 data
+            item.imageUrl = ''; // Clear external URL if Base64 is used
+            persist();
+            // Update the display immediately
+            const imgEl = fileInput.closest('.file-upload-wrap').querySelector('img');
+            if (imgEl) imgEl.src = base64Data;
+            alert(`Item image uploaded (Base64 saved, ${Math.round(base64Data.length / 1024)} KB)`);
+        }
+    });
+}
+function clearItemImage(catId, pid, buttonEl) {
+    const shopItems = DATA.shopItems[ADMIN_SELECTED_SHOP][catId] || [];
+    const item = shopItems.find(i => i.id === pid);
+    if (item) {
+        item.imageData = '';
+        item.imageUrl = '';
+        persist();
+        // Clear the display
+        const imgEl = buttonEl.closest('.item-editor-row').querySelector('.file-upload-wrap img');
+        if (imgEl) imgEl.src = 'https://via.placeholder.com/30/f0f0f0/999999?text=IMG';
+        alert('Item image cleared.');
+    }
+}
+function clearCategoryIcon(catId, buttonEl) {
+    const cat = DATA.categories.find(c => c.id === catId);
+    if (cat) {
+        cat.imageData = '';
+        persist();
+        // Clear the display
+        const imgEl = buttonEl.closest('.cat-header').querySelector('.cat-image-preview');
+        if (imgEl) imgEl.src = 'https://via.placeholder.com/45/cccccc/333333?text=CAT'; // Updated placeholder size
+        alert('Category image cleared.');
+    }
+}
+
+
+// admin editor
+let ADMIN_SELECTED_SHOP = null;
+function selectShopForEdit(shopId){ 
+  // only allow edit if logged as master OR logged shop matches this shopId
+  const logged = getAdminLogged();
+  if(logged !== 'master' && logged !== shopId){
+    alert('आप इस shop को Edit नहीं कर सकते — सिर्फ App Owner या इस shop का admin ही edit कर सकता है।');
+    return;
+  }
+  ADMIN_SELECTED_SHOP = shopId; selectShopInAdmin(shopId); 
+}
+function selectShopInAdmin(shopId){
+  ADMIN_SELECTED_SHOP = shopId;
+  const shop = DATA.shops.find(s=>s.id===shopId);
+  if(!shop) return;
+  document.getElementById('editorTitle').innerText = `Editing: ${shop.name}`;
+  const content = document.getElementById('editorContent'); content.innerHTML = '';
+  const html = document.createElement('div');
+  html.innerHTML = `
+    <div style="display:flex;gap:8px">
+      <input id="editShopName" value="${escapeHtml(shop.name)}" style="flex:1;padding:8px;border-radius:8px;border:1px solid #e6ebe6" placeholder="Shop Name"/>
+      <input id="editShopPhone" value="${escapeHtml(shop.phone)}" style="width:140px;padding:8px;border-radius:8px;border:1px solid #e6ebe6" placeholder="Phone"/>
+    </div>
+    <input id="editShopAddr" value="${escapeHtml(shop.address)}" style="width:100%;padding:8px;border-radius:8px;border:1px solid #e6ebe6;margin-top:8px" placeholder="Address"/>
+    <input id="editShopLocation" value="${escapeHtml(shop.location || '')}" style="width:100%;padding:8px;border-radius:8px;border:1px solid #e6ebe6;margin-top:8px" placeholder="Location/City (e.g., Bulandshahr)"/>
+    <div style="display:flex;gap:8px;margin-top:8px"><button class="btn" onclick="saveShopDetails()">Save Details</button><button class="btn secondary" onclick="addCategoryToShop()">+ Add Category</button></div>
+    <hr style="margin:12px 0"/>
+  `;
+  content.appendChild(html);
+  
+  const shopItems = DATA.shopItems[shopId] || {};
+  (DATA.categories || []).forEach(cat=>{
+    const items = shopItems[cat.id] || [];
+    const catDiv = document.createElement('div'); catDiv.className='cat'; catDiv.id = `cat-${cat.id}`;
+
+    // MODIFIED: Category editor with image upload
+    const catImageSrc = cat.imageData || 'https://via.placeholder.com/45x45/cccccc/333333?text=CAT'; // Updated placeholder size
+    catDiv.innerHTML = `
+      <div class="cat-header">
+        <div style="font-weight:700; display:flex; align-items:center; gap:8px;">
+            <img src="${escapeHtml(catImageSrc)}" class="cat-image-preview" style="width:45px; height:45px; object-fit:contain; border-radius:6px; background:#fff; border:1px solid #ddd;" onerror="this.src='https://via.placeholder.com/45x45/cccccc/333333?text=CAT';" />
+            ${escapeHtml(cat.name)}
+        </div>
+        <div style="display:flex; gap:6px; align-items:center;">
+            <input type="file" accept="image/*" onchange="uploadCategoryIcon('${cat.id}', this)" style="width:140px; border:1px solid #ddd; padding:4px; border-radius:6px;" />
+            <button class="icon-btn" onclick="clearCategoryIcon('${cat.id}', this)">Clear</button>
+            <button class="icon-btn" onclick="addItemToCategory('${cat.id}')">+ Item</button>
+            <button class="icon-btn" onclick="removeCategoryFromShop('${cat.id}')">Remove</button>
+        </div>
+      </div>
+      <div class="small" style="margin-top:6px">Items:</div>
+    `;
+
+    const itemsWrap = document.createElement('div');
+    items.forEach((it, idx)=>{
+      const r = document.createElement('div'); r.className='item-editor-row'; r.dataset.pid = it.id;
+      // MODIFIED: Added image upload fields
+      const itemImageSrc = it.imageData || it.imageUrl || 'https://via.placeholder.com/30/f0f0f0/999999?text=IMG'; // Admin editor image size can remain small
+      r.innerHTML = `
+        <input class="iname" type="text" value="${escapeHtml(it.name)}" placeholder="Item Name" />
+        <input class="iprice" type="number" value="${it.price}" style="width:70px" placeholder="Price" />
+        <input class="iunit" type="text" value="${escapeHtml(it.unit)}" style="width:60px" placeholder="Unit" />
+        <input class="iurl" type="text" value="${escapeHtml(it.imageUrl || '')}" style="flex:1 1 100px;" placeholder="External Image URL (Link)" />
+        <div class="file-upload-wrap">
+            <img src="${escapeHtml(itemImageSrc)}" style="width:30px;height:30px;object-fit:cover;border-radius:4px;" onerror="this.src='https://via.placeholder.com/30/f0f0f0/999999?text=IMG';"/>
+            <input type="file" accept="image/*" onchange="uploadItemImage('${cat.id}', '${it.id}', this)" />
+            <button class="del" style="background:#ddd;" onclick="clearItemImage('${cat.id}', '${it.id}', this)">🗑️</button>
+        </div>
+        <button class="move-btn" onclick="moveItem('${cat.id}', ${idx}, -1)">↑</button>
+        <button class="move-btn" onclick="moveItem('${cat.id}', ${idx}, 1)">↓</button>
+        <button class="del" onclick="deleteItem('${cat.id}','${it.id}')">Delete</button>
+      `;
+      itemsWrap.appendChild(r);
+    });
+    catDiv.appendChild(itemsWrap);
+    content.appendChild(catDiv);
+  });
+}
+
+// save details and manage categories/items
+function saveShopDetails(){
+  if(!ADMIN_SELECTED_SHOP) return alert('Select shop first');
+  const logged = getAdminLogged();
+  if(logged !== 'master' && logged !== ADMIN_SELECTED_SHOP){
+    return alert('आप इस shop को save नहीं कर सकते — permission required.');
+  }
+  const s = DATA.shops.find(x=>x.id===ADMIN_SELECTED_SHOP);
+  s.name = document.getElementById('editShopName').value.trim();
+  s.phone = document.getElementById('editShopPhone').value.trim();
+  s.address = document.getElementById('editShopAddr').value.trim();
+  s.location = document.getElementById('editShopLocation').value.trim(); // MODIFIED: Saved location
+  persist(); renderAdminShopList(); renderShopGrid(); alert('Shop details saved.');
+}
+function addCategoryToShop(){
+  if(!ADMIN_SELECTED_SHOP) return alert('Select shop first');
+  const catName = prompt('Enter category name (if exists it will be reused):');
+  if(!catName) return;
+  let cat = DATA.categories.find(c=>c.name.toLowerCase() === catName.trim().toLowerCase());
+  if(!cat){
+    const newId = 'c' + (DATA.categories.length + 1 + Math.floor(Math.random()*100));
+    // MODIFIED: Added imageData to new category
+    cat = { id: newId, name: catName.trim(), imageData: '' };
+    DATA.categories.push(cat);
+  }
+  if(!DATA.shopItems[ADMIN_SELECTED_SHOP]) DATA.shopItems[ADMIN_SELECTED_SHOP] = {};
+  if(!DATA.shopItems[ADMIN_SELECTED_SHOP][cat.id]){
+    // MODIFIED: Added imageData/imageUrl to seeded items
+    DATA.shopItems[ADMIN_SELECTED_SHOP][cat.id] = BASE_ITEMS[cat.id] ? BASE_ITEMS[cat.id].map(it=>({ id: ADMIN_SELECTED_SHOP + '_' + it.id, name: it.name, price: it.price, unit: it.unit, imageData: it.imageData || '', imageUrl: it.imageUrl || '' })) : [];
+  }
+  persist(); selectShopInAdmin(ADMIN_SELECTED_SHOP);
+  alert('Category added.');
+}
+function removeCategoryFromShop(catId){
+  if(!ADMIN_SELECTED_SHOP) return;
+  if(!confirm('Remove category from shop? Items for this category will be deleted for this shop.')) return;
+  if(DATA.shopItems[ADMIN_SELECTED_SHOP]) delete DATA.shopItems[ADMIN_SELECTED_SHOP][catId];
+  persist(); selectShopInAdmin(ADMIN_SELECTED_SHOP);
+}
+function addItemToCategory(catId){
+  if(!ADMIN_SELECTED_SHOP) return;
+  const name = prompt('Item name:');
+  if(!name) return;
+  const price = parseFloat(prompt('Price (₹):')||'0')||0;
+  const unit = prompt('Unit (Kg/Ltr/Pkt):')||'Kg';
+  
+  if(!DATA.shopItems[ADMIN_SELECTED_SHOP]) DATA.shopItems[ADMIN_SELECTED_SHOP] = {};
+  if(!DATA.shopItems[ADMIN_SELECTED_SHOP][catId]) DATA.shopItems[ADMIN_SELECTED_SHOP][catId] = [];
+  const id = ADMIN_SELECTED_SHOP + '_p' + Date.now();
+  // MODIFIED: Added imageData and imageUrl (initially empty)
+  DATA.shopItems[ADMIN_SELECTED_SHOP][catId].push({ id, name: name.trim(), price: +price, unit, imageData: '', imageUrl: '' });
+  persist(); selectShopInAdmin(ADMIN_SELECTED_SHOP);
+}
+function deleteItem(catId, pid){
+  if(!ADMIN_SELECTED_SHOP) return;
+  if(!confirm('Delete this item?')) return;
+  const arr = DATA.shopItems[ADMIN_SELECTED_SHOP][catId] || [];
+  DATA.shopItems[ADMIN_SELECTED_SHOP][catId] = arr.filter(x=>x.id !== pid);
+  persist(); selectShopInAdmin(ADMIN_SELECTED_SHOP);
+}
+function moveItem(catId, index, dir){
+  if(!ADMIN_SELECTED_SHOP) return;
+  const arr = DATA.shopItems[ADMIN_SELECTED_SHOP][catId] || [];
+  const newIndex = index + dir;
+  if(newIndex < 0 || newIndex >= arr.length) return;
+  const [item] = arr.splice(index,1);
+  arr.splice(newIndex,0,item);
+  DATA.shopItems[ADMIN_SELECTED_SHOP][catId] = arr;
+  persist(); selectShopInAdmin(ADMIN_SELECTED_SHOP);
+}
+function saveAll(){
+  if(!ADMIN_SELECTED_SHOP) return alert('Select shop first');
+  const logged = getAdminLogged();
+  if(logged !== 'master' && logged !== ADMIN_SELECTED_SHOP){
+    return alert('Permission denied.');
+  }
+  const editor = document.getElementById('editorContent');
+  const catEls = editor.querySelectorAll('.cat');
+  catEls.forEach(catEl=>{
+    const catId = catEl.id.replace('cat-','');
+    const rows = catEl.querySelectorAll('.item-editor-row');
+    const arr = [];
+    rows.forEach(r=>{
+      const pid = r.dataset.pid || (ADMIN_SELECTED_SHOP + '_p' + Date.now());
+      const name = r.querySelector('.iname').value.trim();
+      const price = parseFloat(r.querySelector('.iprice').value) || 0;
+      const unit = r.querySelector('.iunit').value.trim() || 'Kg';
+      const imageUrl = r.querySelector('.iurl').value.trim() || ''; 
+      
+      // Get existing data if possible
+      const existingItem = (DATA.shopItems[ADMIN_SELECTED_SHOP][catId] || []).find(x=>x.id === pid) || { imageData: '' };
+      
+      // MODIFIED: Use the existing imageData (Base64) or clear it if the user uploaded a file but didn't save yet.
+      // For simplicity, we trust the in-memory `DATA` object's `imageData` here, which is updated by `uploadItemImage`.
+      arr.push({ id: pid, name, price, unit, imageUrl, imageData: existingItem.imageData }); 
+      r.dataset.pid = pid;
+    });
+    if(!DATA.shopItems[ADMIN_SELECTED_SHOP]) DATA.shopItems[ADMIN_SELECTED_SHOP] = {};
+    DATA.shopItems[ADMIN_SELECTED_SHOP][catId] = arr;
+  });
+  persist(); alert('All changes saved.'); renderShopGrid(); renderAdminShopList();
+}
+
+/* open admin for shop from main - require login, prefill id to help user */
+function openAdminForShop(ev, shopId){
+  ev.stopPropagation();
+  if(!isAdminLogged()){
+    ADMIN_PRESELECT = shopId;
+    openAdminLogin();
+    // prefill generated id
+    const s = DATA.shops.find(x=>x.id===shopId);
+    if(s) document.getElementById('adminEmail').value = getAdminCredentialsById(s.id).id;
+    return;
+  }
+  // if logged as shop admin, make sure they can only open their own shop
+  const logged = getAdminLogged();
+  if(logged !== 'master' && logged !== shopId){
+    alert('आप इस shop को Edit नहीं कर सकते — सिर्फ App Owner या इस shop का admin ही edit कर सकता है।');
+    return;
+  }
+  openAdminPanel(shopId);
+}
+
+/* overlay close helper */
+function overlayClose(e){
+  if(e.target.classList.contains('overlay')) e.target.style.display='none';
+}
+
+/* download PDF: uses html2canvas + jspdf */
+async function downloadPDF(){
+  if(!validateCheckout()) return;
+  saveCustomerDetails();
+  const custName = document.getElementById('custName').value.trim();
+  const custPhone = document.getElementById('custPhone').value.trim();
+  const custAddr = document.getElementById('custAddr').value.trim();
+  const custLocation = document.getElementById('custLocation').value.trim(); // MODIFIED: Added location
+
+  let html = `<div style="font-family:Arial;padding:16px;width:700px"><h2 style="color:#16a34a;margin:0">ApkaApna Mart — Order</h2>`;
+  html += `<div style="margin-top:8px"><strong>Customer:</strong> ${custName} | ${custPhone}</div>`;
+  html += `<div><strong>Address:</strong> ${custAddr}, ${custLocation}</div><hr>`; // MODIFIED: Added location
+  html += `<table style="width:100%;border-collapse:collapse;margin-top:8px"><thead><tr style="background:#f1f1f1"><th style="padding:6px;border:1px solid #ddd">#</th><th style="padding:6px;border:1px solid #ddd">Item</th><th style="padding:6px;border:1px solid #ddd">Qty</th><th style="padding:6px;border:1px solid #ddd">Rate</th><th style="padding:6px;border:1px solid #ddd">Total</th></tr></thead><tbody>`;
+  let total = 0; let i=1;
+  Object.keys(CART).forEach(k=>{
+    const it = CART[k];
+    const sub = it.qty * it.price; total += sub;
+    html += `<tr><td style="padding:6px;border:1px solid #ddd">${i}</td><td style="padding:6px;border:1px solid #ddd">${escapeHtml(it.name)}</td><td style="padding:6px;border:1px solid #ddd">${it.qty} ${escapeHtml(it.unit)}</td><td style="padding:6px;border:1px solid #ddd">₹${it.price.toFixed(2)}</td><td style="padding:6px;border:1px solid #ddd">₹${sub.toFixed(2)}</td></tr>`;
+    i++;
+  });
+  html += `<tr><td colspan="4" style="text-align:right;padding:8px;border:1px solid #ddd"><strong>Grand Total:</strong></td><td style="padding:8px;border:1px solid #ddd"><strong>₹${total.toFixed(2)}</strong></td></tr>`;
+  html += `</tbody></table><p style="margin-top:12px;color:#666">This is an estimated bill. Please confirm availability.</p></div>`;
+  const div = document.createElement('div'); div.style.position='absolute'; div.style.left='-9999px'; div.innerHTML = html; document.body.appendChild(div);
+  try{
+    const canvas = await html2canvas(div, { scale:2, useCORS:true });
+    const imgData = canvas.toDataURL('image/jpeg',1.0);
+    const { jsPDF } = window.jspdf;
+    const pdf = new jsPDF('p','pt','a4');
+    const pageW = pdf.internal.pageSize.getWidth(), margin=20;
+    const imgW = pageW - margin*2;
+    const imgH = canvas.height * imgW / canvas.width;
+    pdf.addImage(imgData,'JPEG',margin,20,imgW,imgH);
+    const fileName = `Order_${custName.replace(/\s/g,'_')}_Rs${Math.round(total)}.pdf`;
+    pdf.save(fileName);
+  }catch(e){ console.error(e); alert('PDF generation failed'); }finally{ document.body.removeChild(div); }
+}
+
+/* send WhatsApp */
+function sendWhatsAppOrder(){
+  if(!validateCheckout()) return;
+  saveCustomerDetails();
+  const custName = document.getElementById('custName').value.trim();
+  const custPhone = document.getElementById('custPhone').value.trim();
+  const custAddr = document.getElementById('custAddr').value.trim();
+  const custLocation = document.getElementById('custLocation').value.trim(); // MODIFIED: Added location
+
+  const lines = [];
+  lines.push('🔔 NEW ORDER — ApkaApna Mart');
+  lines.push('Customer: ' + custName);
+  lines.push('Phone: ' + custPhone);
+  lines.push('Address: ' + custAddr);
+  lines.push('Location/City: ' + custLocation); // MODIFIED: Added location
+  lines.push('------------------------------');
+  lines.push('Order:');
+  let total=0; let idx=1;
+  const itemsArr = [];
+  Object.keys(CART).forEach(k=>{
+    const it = CART[k];
+    const sub = it.qty * it.price; total += sub;
+    lines.push(`${idx}. ${it.name} - ${it.qty} ${it.unit} × ₹${it.price.toFixed(2)} = ₹${sub.toFixed(2)}`);
+    // MODIFIED: Added imageData and imageUrl to order history/persistence
+    itemsArr.push({ id: it.id || '', name: it.name, qty: it.qty, unit: it.unit, price: it.price, sub: sub, imageData: it.imageData || '', imageUrl: it.imageUrl || '' }); 
+    idx++;
+  });
+  lines.push('------------------------------');
+  lines.push('Grand Total: ₹' + total.toFixed(2));
+  lines.push('Please confirm availability & delivery time. धन्यवाद!');
+  const text = encodeURIComponent(lines.join('\n'));
+
+  const shopName = CURRENT_SHOP ? (DATA.shops.find(s=>s.id===CURRENT_SHOP)?.name || CURRENT_SHOP) : '—';
+  const orderObj = { shop: shopName, items: itemsArr, customer: { name: custName, phone: custPhone, addr: custAddr, location: custLocation }, total: total, time: new Date().toISOString() }; // MODIFIED: Added location
+  try{ persistOrder(orderObj); renderSavedOrdersToAdminTable(); }catch(e){ console.error('order persist failed', e); }
+
+  const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${text}`;
+  window.open(url, '_blank');
+}
+
+/* Quick admin login box */
+function openAdminFromQuick(){
+  const pass = document.getElementById("adminPassQuick").value.trim();
+  // check master
+  if(pass === MASTER_ADMIN.pass){ setAdminLogged('master'); document.querySelector(".admin-login").style.display = "none"; openAdminPanel(); return; }
+  // check shop passwords
+  for(const sid in SHOP_CREDENTIALS){
+    const c = SHOP_CREDENTIALS[sid];
+    if(pass === c.pass){
+      setAdminLogged(sid);
+      document.querySelector(".admin-login").style.display = "none";
+      openAdminPanel(sid);
+      return;
+    }
+  }
+  alert("❌ Wrong password! Try again.");
+}
+
+/* helper escapeHtml */
+function escapeHtml(s=''){ return String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;'); }
+
+/* Date time + QR */
+function updateDateTime() {
+  const now = new Date();
+  const date = now.toLocaleDateString('hi-IN');
+  const time = now.toLocaleTimeString('hi-IN');
+  const el = document.getElementById('dateTime');
+  if(el) el.innerHTML = `📅 ${date} | ⏰ ${time}`;
+}
+setInterval(updateDateTime, 1000);
+updateDateTime();
+
+// Render initial views
+renderShopGrid();
+renderSavedOrdersToAdminTable();
+
+// render QR
+document.addEventListener("DOMContentLoaded", function() {
+  try{
+    const qrText = "https://apkaapnamartbulandshahr.netlify.app";
+    const qrDiv = document.getElementById("qrcode");
+    if (qrDiv) new QRCode(qrDiv, { text: qrText, width: 64, height: 64, colorDark: "#000000", colorLight: "#ffffff", correctLevel: QRCode.CorrectLevel.H });
+  }catch(e){}
+});
+
+/* End of script */
+</script>
+</body>
+</html>
